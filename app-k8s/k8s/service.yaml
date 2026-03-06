@@ -1,0 +1,12 @@
+# Este servicio expone la aplicación hacia Internet a través de un Azure Load Balancer.
+apiVersion: v1
+kind: Service
+metadata:
+  name: cp2-app-svc
+spec:
+  type: LoadBalancer
+  selector:
+    app: cp2-app
+  ports:
+  - port: 80 # Puerto de escucha público (en Internet)
+    targetPort: 8080 # Puerto interno expuesto por el contenedor Flask

@@ -1,0 +1,99 @@
+---
+- name: Preparar y Desplegar Aplicación Web en Podman (VM)
+  hosts: vm
+  become: yes
+  vars:
+    acr_tag: "casopractico2"
+  tasks:
+    - name: Actualizar cache e instalar Podman
+      ansible.builtin.apt:
+        name: podman
+        state: present
+        update_cache: yes
+
+    - name: Copiar código fuente de app-podman a la VM
+      ansible.builtin.copy:
+        src: ../app-podman
+        dest: /tmp/
+        mode: '0755'
+
+    - name: Copiar código fuente de app-k8s a la VM
+      ansible.builtin.copy:
+        src: ../app-k8s
+        dest: /tmp/
+        mode: '0755'
+
+    - name: Autenticarse en Azure Container Registry con Podman
+      containers.podman.podman_login:
+        username: "{{ acr_admin_username }}"
+        password: "{{ acr_admin_password }}"
+        registry: "{{ acr_login_server }}"
+
+    # Podman 3+ requires using unprivileged build or root build
+    - name: Construir y Subir la imagen de Podman (App Web)
+      containers.podman.podman_image:
+        name: "{{ acr_login_server }}/cp2-podman"
+        tag: "{{ acr_tag }}"
+        path: "/tmp/app-podman"
+        build:
+          format: docker
+        push: yes
+        state: build
+
+    - name: Construir y Subir la imagen de K8s (App Python)
+      containers.podman.podman_image:
+        name: "{{ acr_login_server }}/cp2-k8s"
+        tag: "{{ acr_tag }}"
+        path: "/tmp/app-k8s"
+        build:
+          format: docker
+        push: yes
+        state: build
+
+    - name: Crear plantilla systemd para controlar el contenedor web de Podman
+      ansible.builtin.template:
+        src: container-web-cp2.service.j2
+        dest: /etc/systemd/system/container-web-cp2.service
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Recargar demonio de systemd y habilitar/iniciar app en Podman
+      ansible.builtin.systemd:
+        daemon_reload: yes
+        name: container-web-cp2
+        enabled: yes
+        state: restarted
+
+- name: Desplegar Aplicación en Azure Kubernetes Service (K8s)
+  hosts: localhost
+  connection: local
+  gather_facts: no
+  vars:
+    acr_tag: "casopractico2"
+  tasks:
+    # Se obtienen las variables de Terraform desde el inventory (inventory.py exprime `terraform output -json`)
+    # Pero el cluster puede tardar unos segundos en estar ready.
+    - name: Escribir archivo Kubeconfig de AKS temporalmente
+      ansible.builtin.copy:
+        content: "{{ kube_config_b64 }}"
+        dest: "./kubeconfig_aks"
+        mode: '0600'
+
+    - name: Aplicar manifiesto de PVC para K8s
+      kubernetes.core.k8s:
+        state: present
+        src: "../app-k8s/k8s/pvc.yaml"
+        kubeconfig: "./kubeconfig_aks"
+
+    - name: Aplicar Deployment de K8s evaluando plantilla Jinja2
+      kubernetes.core.k8s:
+        state: present
+        template: "../app-k8s/k8s/deployment.yaml.j2"
+        kubeconfig: "./kubeconfig_aks"
+
+    - name: Aplicar Servicio LoadBalancer para la app en AKS
+      kubernetes.core.k8s:
+        state: present
+        src: "../app-k8s/k8s/service.yaml"
+        kubeconfig: "./kubeconfig_aks"

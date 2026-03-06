@@ -1,0 +1,20 @@
+.terraform/
+.terraform.*
+crash.log
+crash.*.log
+*.tfstate
+*.tfstate.*
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Ansible
+*.retry
+
+# IDE
+.vscode/
+.idea/
+.DS_Store

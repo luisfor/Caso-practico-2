@@ -1,0 +1,13 @@
+# Este Persistent Volume Claim (PVC) pedirá aprovisionar un disco en Azure
+# a través de la StorageClass por defecto ("default") que viene con AKS.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cp2-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce # Permite lectura y escritura a un solo nodo a la vez
+  resources:
+    requests:
+      storage: 1Gi # Capacidad de 1 Gigabyte
+  storageClassName: default

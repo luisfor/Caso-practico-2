@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cp2-app
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cp2-app
+  template:
+    metadata:
+      labels:
+        app: cp2-app
+    spec:
+      containers:
+      - name: cp2-app
+        # La URL del Registry y la etiqueta vendrán dados por Ansible
+        image: "{{ acr_login_server }}/cp2-k8s:{{ acr_image_tag }}"
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - mountPath: /data
+          name: data-volume
+        imagePullPolicy: Always
+      volumes:
+      - name: data-volume
+        persistentVolumeClaim:
+          claimName: cp2-pvc

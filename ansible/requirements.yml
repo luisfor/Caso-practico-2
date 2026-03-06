@@ -1,0 +1,4 @@
+collections:
+  - name: azure.azcollection
+  - name: containers.podman
+  - name: kubernetes.core
