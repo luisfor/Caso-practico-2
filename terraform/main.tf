@@ -35,7 +35,8 @@ resource "azurerm_public_ip" "pip" {
   name                = "cp2-pip"
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
-  allocation_method   = "Dynamic"
+  allocation_method   = "Static"
+  sku                 = "Standard"
 }
 
 resource "azurerm_network_security_group" "nsg" {
@@ -116,7 +117,7 @@ resource "azurerm_linux_virtual_machine" "vm" {
   name                = "cp2-vm"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
-  size                = "Standard_B1s"
+  size                = "Standard_D2s_v3"
   admin_username      = var.vm_admin_username
   
   network_interface_ids = [

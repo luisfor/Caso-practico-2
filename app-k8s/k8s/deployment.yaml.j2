@@ -16,7 +16,7 @@ spec:
       containers:
       - name: cp2-app
         # La URL del Registry y la etiqueta vendrán dados por Ansible
-        image: "{{ acr_login_server }}/cp2-k8s:{{ acr_image_tag }}"
+        image: "{{ acr_login_server }}/cp2-k8s:{{ acr_tag }}"
         ports:
         - containerPort: 8080
         volumeMounts:

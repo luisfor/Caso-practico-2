@@ -18,3 +18,10 @@ terraform.rc
 .vscode/
 .idea/
 .DS_Store
+ansible/kubeconfig_aks
+terraform/cp2_ssh_key.pem
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+terraform/terraform.tfstate
+terraform/terraform.tfstate.backup
+

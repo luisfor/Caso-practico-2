@@ -85,15 +85,18 @@
         state: present
         src: "../app-k8s/k8s/pvc.yaml"
         kubeconfig: "./kubeconfig_aks"
+        namespace: default
 
     - name: Aplicar Deployment de K8s evaluando plantilla Jinja2
       kubernetes.core.k8s:
         state: present
         template: "../app-k8s/k8s/deployment.yaml.j2"
         kubeconfig: "./kubeconfig_aks"
+        namespace: default
 
     - name: Aplicar Servicio LoadBalancer para la app en AKS
       kubernetes.core.k8s:
         state: present
         src: "../app-k8s/k8s/service.yaml"
         kubeconfig: "./kubeconfig_aks"
+        namespace: default

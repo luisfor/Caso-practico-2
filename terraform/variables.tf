@@ -1,7 +1,7 @@
 variable "location" {
   description = "Localización de los recursos en Azure"
   type        = string
-  default     = "West Europe"
+  default     = "northeurope"
 }
 
 variable "resource_group_name" {
